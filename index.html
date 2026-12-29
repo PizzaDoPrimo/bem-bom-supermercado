@@ -52,7 +52,7 @@ h1,h2,h3,p{margin:0}
 @media(min-width:640px){.gr{grid-template-columns:repeat(3,minmax(0,1fr))}.top img{height:108px}}
 @media(min-width:960px){.gr{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .c{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;position:relative}
-.c .f{position:relative;padding-top:88%;background:#f3f5f3}
+.c .f{position:relative;padding-top:100%;background:#f3f5f3}
 .c .f img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
 .c .i{padding:10px 12px 12px;display:flex;flex-direction:column;flex:1}
 .c h3{font-size:16px;font-weight:700;line-height:1.2}
@@ -70,7 +70,7 @@ h1,h2,h3,p{margin:0}
 .c.out .pr,.c.out small,.c.out .q{color:#666}
 .c.out .add{background:#c9c9c9;color:#444;cursor:not-allowed}
 .sel{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);background:#444;color:#fff;text-align:center;font-weight:800;font-size:17px;padding:7px 4px}
-.tag{position:absolute;left:8px;top:8px;background:var(--t);color:#fff;font-weight:800;font-size:14px;border-radius:7px;padding:3px 8px}
+.c .o{display:flex;flex-wrap:wrap;gap:3px 7px;align-items:center;margin-bottom:5px}.tag{line-height:1.2;background:var(--t);color:#fff;font-weight:800;font-size:14px;border-radius:7px;padding:3px 8px}
 .foot{background:var(--v2);color:#fff;margin-top:30px;padding:26px 0 110px}
 .foot p{margin-bottom:12px;max-width:62ch}
 .foot button,.foot summary{color:#fff;font-weight:700;min-height:44px;cursor:pointer}
@@ -88,7 +88,7 @@ h1,h2,h3,p{margin:0}
 <nav class="nav" aria-label="Setores"><div class="w" id="chips"></div></nav>
 <main class="w" id="lista"></main>
 <footer class="foot"><div class="w">
-  <p><b>Aplicativo de amostra.</b> O mercado é fictício, os preços e estoques são exemplos e as fotos são ilustrativas.</p>
+  <p><b>Aplicativo de amostra.</b> O mercado é fictício, os preços e estoques são exemplos e as imagens são ilustrativas.</p>
   <button data-a="painel">Entrar na área do mercado</button>
   <details><summary>Créditos das fotos</summary><p id="cred"></p></details>
 </div></footer>
@@ -155,7 +155,7 @@ dialog::backdrop{background:rgba(8,40,26,.6)}
 #msg{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:60;background:#17251d;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;width:max-content;max-width:90%;text-align:center}
 </style>
 
-<script src="produtos.js"></script>
+<script src="produtos.js?v=2"></script>
 <script>
 {
 const $=i=>document.getElementById(i), KEY="bembom1", TAXA=6, GRATIS=150;
@@ -171,7 +171,7 @@ const ler=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.prod)S=
 const salvar=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
 ler();
 const P=id=>S.prod.find(p=>p.id===id);
-const foto=p=>p.foto||(PRODUTOS.some(a=>a[0]===p.id)?"img/"+p.id+".jpg":"icone-180.png");
+const foto=p=>p.foto||(PRODUTOS.some(a=>a[0]===p.id)?"img/"+(EMBALADOS.includes(p.id)?"emb-":"")+p.id+".jpg":"icone-180.png");
 let mt;const avisa=t=>{const m=$("msg");($("dlg").open?$("dlg"):document.body).appendChild(m);m.textContent=t;m.hidden=false;clearTimeout(mt);mt=setTimeout(()=>m.hidden=true,2800)};
 const itens=()=>Object.keys(S.car).map(id=>({p:P(id),q:S.car[id]})).filter(i=>i.p&&i.q>0);
 const soma=()=>itens().reduce((t,i)=>t+i.p.preco*i.q,0);
@@ -181,8 +181,8 @@ const taxa=()=>S.f.tipo==="Entrega"&&soma()<GRATIS?TAXA:0;
 const stepper=(p,q)=>`<div class="st"><button data-a="menos" data-id="${esc(p.id)}" aria-label="Diminuir ${esc(p.nome)}">−</button><span>${qtd(p,q)}</span><button data-a="mais" data-id="${esc(p.id)}" aria-label="Aumentar ${esc(p.nome)}"${q+passo(p)>p.est?" disabled":""}>+</button></div>`;
 const card=p=>{
   const q=S.car[p.id]||0, out=p.est<=0, low=!out&&p.est<=5;
-  return `<article class="c${out?" out":""}" data-c="${esc(p.id)}"><div class="f"><img src="${esc(foto(p))}" alt="${esc(p.nome)}" loading="lazy">${out?'<div class="sel">Esgotado</div>':p.de>p.preco?'<span class="tag">Oferta</span>':""}</div>
-  <div class="i"><h3>${esc(p.nome)}</h3><small>${esc(p.det)}</small><div class="pr">${p.de>p.preco&&!out?`<s>${rs(p.de)}</s>`:""}${rs(p.preco)}</div>
+  return `<article class="c${out?" out":""}" data-c="${esc(p.id)}"><div class="f"><img src="${esc(foto(p))}" alt="${esc(p.nome)}" loading="lazy">${out?'<div class="sel">Esgotado</div>':""}</div>
+  <div class="i"><h3>${esc(p.nome)}</h3><small>${esc(p.det)}</small><div class="pr">${p.de>p.preco&&!out?`<div class="o"><span class="tag">Oferta</span><s>${rs(p.de)}</s></div>`:""}${rs(p.preco)}</div>
   <div class="q${low?" low":""}">${out?"Produto esgotado":(low?"Só restam ":"Disponível: ")+qtd(p,p.est)+(p.un==="kg"?"":p.est===1?" unidade":" unidades")}</div>
   ${out?'<button class="add" disabled>Esgotado</button>':q?stepper(p,q):`<button class="add" data-a="mais" data-id="${esc(p.id)}">Adicionar</button>`}</div></article>`};
 const setores=()=>SETORES.filter(s=>S.prod.some(p=>p.setor===s));
@@ -304,7 +304,7 @@ document.addEventListener("change",ev=>{const e=ev.target;
 addEventListener("storage",e=>{if(e.key===KEY){ler();loja();if(!$("painel").hidden&&!$("dlg").open)painel();if(dlgTipo==="ped")pedidos()}});
 addEventListener("hashchange",rota);
 let tk=0;addEventListener("scroll",()=>{if(tk||$("loja").hidden)return;tk=1;requestAnimationFrame(()=>{tk=0;let at=-1;document.querySelectorAll("section[id^=s]").forEach((s,i)=>{if(s.getBoundingClientRect().top<120)at=i});[...$("chips").children].forEach((b,i)=>{const on=i===at;if(on&&!b.classList.contains("on")){const c=$("chips");c.scrollLeft=b.offsetLeft-c.offsetLeft-40}b.classList.toggle("on",on)})})},{passive:true});
-$("cred").textContent="Fotos do Wikimedia Commons, recortadas. "+CREDITOS;
+$("cred").textContent="As embalagens da marca Bem Bom são ilustrações; algumas usam fotos desta lista. Fotos do Wikimedia Commons, recortadas. "+CREDITOS;
 rota();
 }
 </script>
