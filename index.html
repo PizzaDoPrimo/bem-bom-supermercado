@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Bem Bom Supermercado</title>
+<meta name="claude:search" content="Aplicativo de amostra de um supermercado fictício. O cliente vê produtos com foto e preço por setor, monta o pedido, informa endereço e forma de pagamento. Produto sem estoque fica cinza com aviso de esgotado. Tem a área do mercado para pedidos, estoque e preços.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0B5D3B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bem Bom">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" href="icone-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--v:#0B5D3B;--v2:#08472D;--p:#FFD25E;--t:#D63E19;--ink:#17251d;--mute:#55635b;--line:#dfe5e0}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:70px;-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.45 "Fira Sans",system-ui,sans-serif;overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid #1f7ae0;outline-offset:2px}
+h1,h2,h3,p{margin:0}
+.w{max-width:1160px;margin:0 auto;padding:0 16px}
+.b{display:inline-block;min-height:48px;padding:11px 20px;border-radius:12px;background:var(--v);color:#fff;font-weight:700;text-align:center;text-decoration:none}
+.b.l{background:#e8f1eb;color:var(--v)}
+.b.big{width:100%;font-size:18px}
+.in{width:100%;min-height:48px;padding:10px 14px;border:1.5px solid #b9c4bc;border-radius:10px;background:#fff;font-size:16px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div id="loja">
+<style>
+.top{background:var(--v);color:#fff;padding:14px 0 18px}
+.top .r{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top img{height:84px;display:block}
+.top .mp{color:#fff;border:1.5px solid rgba(255,255,255,.55);border-radius:12px;min-height:46px;padding:6px 14px;font-weight:700}
+.top p{margin:12px 0;font-size:16px}
+.of{background:var(--p);padding:18px 0 22px}
+.of h2,.set h2{font-size:26px;font-weight:900;line-height:1.1;margin-bottom:12px}
+.fila{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 16px 4px;margin:0 -16px;-webkit-overflow-scrolling:touch}
+.fila .c{flex:0 0 164px;scroll-snap-align:start;scroll-margin-left:16px;border-color:transparent}
+.nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+.nav div{display:flex;gap:8px;overflow-x:auto;padding-top:9px;padding-bottom:9px}
+.nav button{flex:none;min-height:44px;padding:6px 16px;border-radius:22px;background:#eef3ef;font-weight:700}
+.nav button.on{background:var(--v);color:#fff}
+.set{padding:24px 0 6px}
+.gr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:640px){.gr{grid-template-columns:repeat(3,minmax(0,1fr))}.top img{height:108px}}
+@media(min-width:960px){.gr{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.c{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;position:relative}
+.c .f{position:relative;padding-top:88%;background:#f3f5f3}
+.c .f img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
+.c .i{padding:10px 12px 12px;display:flex;flex-direction:column;flex:1}
+.c h3{font-size:16px;font-weight:700;line-height:1.2}
+.c small{font-size:14px;color:var(--mute)}
+.c .pr{margin-top:auto;padding-top:8px;font-size:21px;font-weight:900;line-height:1.1}
+.c .pr s{display:block;font-size:14px;font-weight:500;color:var(--mute)}
+.c .q{font-size:14px;color:var(--mute);margin:4px 0 9px}
+.c .q.low{color:var(--t);font-weight:700}
+.add{width:100%;min-height:44px;border-radius:10px;background:var(--v);color:#fff;font-weight:700}
+.st{display:flex;align-items:center;justify-content:space-between;background:#e8f1eb;border-radius:10px;min-height:44px;font-weight:800}
+.st button{width:44px;height:44px;border-radius:10px;background:var(--v);color:#fff;font-size:24px;line-height:1;font-weight:700}
+.st button:disabled{background:#a9b5ad}
+.c.out{background:#ececec;color:#666}
+.c.out img{filter:grayscale(1);-webkit-filter:grayscale(1);opacity:.65}
+.c.out .pr,.c.out small,.c.out .q{color:#666}
+.c.out .add{background:#c9c9c9;color:#444;cursor:not-allowed}
+.sel{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);background:#444;color:#fff;text-align:center;font-weight:800;font-size:17px;padding:7px 4px}
+.tag{position:absolute;left:8px;top:8px;background:var(--t);color:#fff;font-weight:800;font-size:14px;border-radius:7px;padding:3px 8px}
+.foot{background:var(--v2);color:#fff;margin-top:30px;padding:26px 0 110px}
+.foot p{margin-bottom:12px;max-width:62ch}
+.foot button,.foot summary{color:#fff;font-weight:700;min-height:44px;cursor:pointer}
+.foot button{border:1.5px solid rgba(255,255,255,.6);border-radius:12px;padding:8px 18px;margin-bottom:12px}
+.foot details p{font-size:14px;font-weight:400}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px 12px;background:rgba(255,255,255,.96);border-top:1px solid var(--line)}
+.bar button{display:flex;justify-content:space-between;width:100%;max-width:640px;margin:0 auto;background:var(--t);color:#fff;border-radius:14px;min-height:56px;align-items:center;padding:0 20px;font-size:18px;font-weight:800}
+</style>
+<header class="top"><div class="w">
+  <div class="r"><h1><img src="logo.svg" alt="Bem Bom Supermercado"></h1><button class="mp" data-a="pedidos">Meus pedidos</button></div>
+  <p>Faça sua feira pelo celular. Entregamos na sua casa ou você retira aqui.</p>
+  <input class="in" id="busca" type="search" placeholder="Buscar produto" aria-label="Buscar produto" autocomplete="off">
+</div></header>
+<section class="of" id="ofertas"><div class="w"><h2>Ofertas da semana</h2><div class="fila" id="fila"></div></div></section>
+<nav class="nav" aria-label="Setores"><div class="w" id="chips"></div></nav>
+<main class="w" id="lista"></main>
+<footer class="foot"><div class="w">
+  <p><b>Aplicativo de amostra.</b> O mercado é fictício, os preços e estoques são exemplos e as fotos são ilustrativas.</p>
+  <button data-a="painel">Entrar na área do mercado</button>
+  <details><summary>Créditos das fotos</summary><p id="cred"></p></details>
+</div></footer>
+<div class="bar" id="bar" hidden><button data-a="carrinho"><span id="barq"></span><span id="bart"></span></button></div>
+</div>
+
+<div id="painel" hidden>
+<style>
+.pt{background:var(--v);color:#fff;padding:12px 0}
+.pt .w{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.pt img{height:62px;display:block}
+.tabs{display:flex;background:var(--v2)}
+.tabs button{flex:1;color:#fff;min-height:52px;font-weight:700;border-bottom:4px solid transparent}
+.tabs button.on{border-color:var(--p)}
+#pc{padding-top:18px;padding-bottom:60px}
+#pc h2{font-size:26px;font-weight:900;margin-bottom:6px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0 22px}
+.nums div{background:#eef3ef;border-radius:12px;padding:12px 14px}
+.nums b{display:block;font-size:24px;font-weight:900}
+.ped{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.ped.novo{background:#fff6da;border-color:#e6bd4b}
+.ped .h{display:flex;justify-content:space-between;gap:10px;font-weight:800;font-size:18px}
+.ped ul{margin:8px 0;padding-left:20px}
+.ped .bs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pl{display:grid;grid-template-columns:60px minmax(0,1fr);gap:4px 12px;border-bottom:1px solid var(--line);padding:14px 0}
+.pl>img{width:60px;height:60px;border-radius:10px;object-fit:cover}
+.pl .k{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:6px}
+.pl label{font-size:14px;color:var(--mute);width:104px}
+.pl.out>img{filter:grayscale(1);opacity:.65}
+.pl .z{color:var(--t);font-weight:800}
+@media(min-width:760px){.pl{grid-template-columns:60px minmax(0,1fr) auto;align-items:center}.pl .k{grid-column:auto;margin:0}}
+</style>
+<header class="pt"><div class="w"><img src="logo.svg" alt="Bem Bom Supermercado"><button class="b l" data-a="loja">Ver como cliente</button></div></header>
+<div class="tabs" id="tabs"></div>
+<main class="w" id="pc"></main>
+</div>
+
+<dialog id="dlg" aria-label="Janela"><div id="dc"></div></dialog>
+<div id="msg" role="status" hidden></div>
+<style>
+dialog{border:0;padding:0;width:100%;max-width:560px;max-height:100%;color:inherit;background:#fff;border-radius:18px;margin:auto;overflow-y:auto;-webkit-overflow-scrolling:touch}
+dialog::backdrop{background:rgba(8,40,26,.6)}
+#dc{padding:18px 18px 26px}
+@media(max-width:600px){dialog{height:100%;border-radius:0;max-width:none}}
+.dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.dh h2{font-size:26px;font-weight:900}
+.x{width:46px;height:46px;border-radius:50%;background:#eef3ef;font-size:24px;line-height:1}
+.li{display:grid;grid-template-columns:54px minmax(0,1fr) 138px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.li img{width:54px;height:54px;border-radius:9px;object-fit:cover}
+.li b{line-height:1.2;display:block}
+#dc h3{font-size:19px;font-weight:800;margin:22px 0 8px}
+#dc label.t{display:block;font-weight:500;margin:10px 0 4px}
+.op{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.op label{display:flex;align-items:center;gap:9px;min-height:50px;border:1.5px solid #b9c4bc;border-radius:11px;padding:8px 12px;font-weight:700;cursor:pointer}
+.op input,.ck input{width:20px;height:20px;accent-color:var(--v);flex:none;margin:0}
+.op label.on{border-color:var(--v);background:#e8f1eb}
+.two{display:grid;grid-template-columns:1fr 110px;gap:10px}
+.ck{display:flex;gap:10px;align-items:center;margin:14px 0;min-height:44px}
+.tot{margin:18px 0 14px;border-top:2px solid var(--ink);padding-top:10px}
+.tot div{display:flex;justify-content:space-between;padding:3px 0}
+.tot .g{font-size:23px;font-weight:900}
+.nota{background:#fff6da;border-radius:11px;padding:11px 14px;margin:10px 0}
+.er{color:#b3260c;font-weight:700;margin:10px 0}
+#msg{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:60;background:#17251d;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;width:max-content;max-width:90%;text-align:center}
+</style>
+
+<script src="produtos.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), KEY="bembom1", TAXA=6, GRATIS=150;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rs=v=>"R$ "+(Math.round(v*100)/100).toFixed(2).replace(".",",").replace(/\B(?=(\d{3})+(?!\d))/g,".");
+const num=v=>String(Math.round(v*10)/10).replace(".",",");
+const lerNum=t=>{t=String(t).trim();if(t.includes(","))t=t.replace(/\./g,"").replace(",",".");const n=parseFloat(t);return isFinite(n)&&n>=0?n:null};
+const qtd=(p,q)=>num(q)+(p.un==="kg"?" kg":"");
+const passo=p=>p.un==="kg"?.5:1;
+const inicial=()=>({prod:PRODUTOS.map(a=>({id:a[0],nome:a[1],det:a[2],setor:a[3],preco:a[4],est:a[5],un:a[6],de:a[7]||0})),car:{},ped:[],n:1001,f:{tipo:"Entrega",pag:"Pix"}});
+let S=inicial(), aba="Pedidos", termo="", dlgTipo="", buscaP="";
+const ler=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.prod)S=d}catch(e){}};
+const salvar=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
+ler();
+const P=id=>S.prod.find(p=>p.id===id);
+const foto=p=>p.foto||(PRODUTOS.some(a=>a[0]===p.id)?"img/"+p.id+".jpg":"icone-180.png");
+let mt;const avisa=t=>{const m=$("msg");($("dlg").open?$("dlg"):document.body).appendChild(m);m.textContent=t;m.hidden=false;clearTimeout(mt);mt=setTimeout(()=>m.hidden=true,2800)};
+const itens=()=>Object.keys(S.car).map(id=>({p:P(id),q:S.car[id]})).filter(i=>i.p&&i.q>0);
+const soma=()=>itens().reduce((t,i)=>t+i.p.preco*i.q,0);
+const taxa=()=>S.f.tipo==="Entrega"&&soma()<GRATIS?TAXA:0;
+
+/* ---------- loja ---------- */
+const stepper=(p,q)=>`<div class="st"><button data-a="menos" data-id="${esc(p.id)}" aria-label="Diminuir ${esc(p.nome)}">−</button><span>${qtd(p,q)}</span><button data-a="mais" data-id="${esc(p.id)}" aria-label="Aumentar ${esc(p.nome)}"${q+passo(p)>p.est?" disabled":""}>+</button></div>`;
+const card=p=>{
+  const q=S.car[p.id]||0, out=p.est<=0, low=!out&&p.est<=5;
+  return `<article class="c${out?" out":""}" data-c="${esc(p.id)}"><div class="f"><img src="${esc(foto(p))}" alt="${esc(p.nome)}" loading="lazy">${out?'<div class="sel">Esgotado</div>':p.de>p.preco?'<span class="tag">Oferta</span>':""}</div>
+  <div class="i"><h3>${esc(p.nome)}</h3><small>${esc(p.det)}</small><div class="pr">${p.de>p.preco&&!out?`<s>${rs(p.de)}</s>`:""}${rs(p.preco)}</div>
+  <div class="q${low?" low":""}">${out?"Produto esgotado":(low?"Só restam ":"Disponível: ")+qtd(p,p.est)+(p.un==="kg"?"":p.est===1?" unidade":" unidades")}</div>
+  ${out?'<button class="add" disabled>Esgotado</button>':q?stepper(p,q):`<button class="add" data-a="mais" data-id="${esc(p.id)}">Adicionar</button>`}</div></article>`};
+const setores=()=>SETORES.filter(s=>S.prod.some(p=>p.setor===s));
+const lim=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const ord=l=>l.slice().sort((a,b)=>(a.est<=0)-(b.est<=0));
+const loja=()=>{
+  const t=lim(termo.trim()), of=S.prod.filter(p=>p.de>p.preco&&p.est>0);
+  $("ofertas").hidden=!!t||!of.length; $("fila").innerHTML=of.map(card).join("");
+  $("chips").innerHTML=setores().map((s,i)=>`<button data-a="setor" data-i="${i}">${esc(s)}</button>`).join("");
+  if(t){const r=ord(S.prod.filter(p=>lim(p.nome+" "+p.setor+" "+p.det).includes(t)));
+    $("lista").innerHTML=`<section class="set"><h2>${r.length?"Resultado da busca":"Nenhum produto encontrado"}</h2>${r.length?`<div class="gr">${r.map(card).join("")}</div>`:"<p>Confira a escrita ou procure pelo setor.</p>"}</section>`}
+  else $("lista").innerHTML=setores().map((s,i)=>`<section class="set" id="s${i}"><h2>${esc(s)}</h2><div class="gr">${ord(S.prod.filter(p=>p.setor===s)).map(card).join("")}</div></section>`).join("");
+  barra()};
+const barra=()=>{const l=itens();$("bar").hidden=!l.length;$("barq").textContent="Ver pedido ("+l.length+(l.length===1?" item)":" itens)");$("bart").textContent=rs(soma())};
+const troca=id=>{const a=document.activeElement,ac=a&&a.dataset&&a.dataset.id===id?a.dataset.a:"";
+  document.querySelectorAll("[data-c]").forEach(e=>{if(e.dataset.c===id){const teve=e.contains(a);e.outerHTML=card(P(id));if(teve&&ac){const n=[...document.querySelectorAll("[data-c]")].find(x=>x.dataset.c===id&&x.querySelector("button:not(:disabled)"));if(n)(n.querySelector(`[data-a=${ac}]:not(:disabled)`)||n.querySelector("button:not(:disabled)")).focus({preventScroll:true})}}});barra()};
+const muda=(id,s)=>{const p=P(id);if(!p)return;let q=(S.car[id]||0)+s*passo(p);if(q>p.est){avisa("Só temos "+qtd(p,p.est)+" de "+p.nome);q=p.est}if(q<=0)delete S.car[id];else S.car[id]=q;salvar();troca(id);if(dlgTipo==="car")carrinho()};
+
+/* ---------- janelas ---------- */
+const abre=(tipo,h)=>{const novo=dlgTipo!==tipo,d=$("dlg"),y=d.scrollTop;dlgTipo=tipo;$("dc").innerHTML=h;if(!d.open)d.showModal();d.scrollTop=novo?0:y;document.body.style.overflow="hidden"};
+const fecha=()=>{if($("dlg").open)$("dlg").close()};
+$("dlg").addEventListener("close",()=>{dlgTipo="";document.body.style.overflow="";document.body.appendChild($("msg"))});
+const cab=t=>`<div class="dh"><h2>${t}</h2><button class="x" data-a="fecha" aria-label="Fechar">×</button></div>`;
+const campo=(id,t,x)=>`<label class="t" for="f-${id}">${t}</label><input class="in" id="f-${id}" data-f="${id}" value="${esc(S.f[id])}" ${x||""}>`;
+const radio=(n,l)=>`<div class="op">${l.map(o=>`<label class="${S.f[n]===o?"on":""}"><input type="radio" name="${n}" data-f="${n}" value="${o}"${S.f[n]===o?" checked":""}>${o}</label>`).join("")}</div>`;
+const carrinho=erro=>{
+  let aj=[];Object.keys(S.car).forEach(id=>{const p=P(id);if(!p)delete S.car[id];else if(S.car[id]>p.est){aj.push(p.nome);if(p.est>0)S.car[id]=p.est;else delete S.car[id]}});if(aj.length){salvar();loja()}
+  const l=itens();
+  if(!l.length)return abre("car",cab("Seu pedido")+(aj.length?`<p class="nota">Esgotou: ${esc(aj.join(", "))}.</p>`:"")+'<p>Seu pedido está vazio.</p><br><button class="b big" data-a="fecha">Escolher produtos</button>');
+  const ent=S.f.tipo==="Entrega",sub=soma(),tx=taxa();
+  abre("car",cab("Seu pedido")+(aj.length?`<p class="nota">O estoque mudou e ajustamos: ${esc(aj.join(", "))}.</p>`:"")+
+  l.map(i=>`<div class="li"><img src="${esc(foto(i.p))}" alt=""><div><b>${esc(i.p.nome)}</b>${rs(i.p.preco*i.q)}</div>${stepper(i.p,i.q)}</div>`).join("")+
+  `<h3>Como quer receber?</h3>${radio("tipo",["Entrega","Retirada"])}
+  ${campo("nome","Seu nome",'autocomplete="name"')}${campo("tel","Telefone com DDD",'type="tel" inputmode="tel" autocomplete="tel"')}
+  ${ent?`<h3>Endereço da entrega</h3><div class="two"><div>${campo("rua","Rua ou avenida",'autocomplete="address-line1"')}</div><div>${campo("num","Número")}</div></div>${campo("bairro","Bairro ou setor")}${campo("ref","Complemento ou referência (opcional)")}`:""}
+  <h3>Forma de pagamento</h3>${radio("pag",["Pix","Dinheiro","Cartão de débito","Cartão de crédito"])}
+  ${S.f.pag==="Dinheiro"?campo("troco","Troco para quanto? (opcional)",'inputmode="decimal" placeholder="Ex.: 100"'):S.f.pag==="Pix"?'<p class="nota">A chave Pix do mercado aparece depois de enviar o pedido.</p>':`<p class="nota">A maquininha vai ${ent?"com o entregador":"estar no caixa"}.</p>`}
+  ${campo("obs","Observação (opcional)",'placeholder="Ex.: banana mais verde"')}
+  ${l.some(i=>MAIORES18.includes(i.p.id))?`<label class="ck"><input type="checkbox" data-f="m18"${S.f.m18?" checked":""}>Tenho 18 anos ou mais (pedido com bebida alcoólica)</label>`:""}
+  <div class="tot"><div><span>Produtos</span><span>${rs(sub)}</span></div>${ent?`<div><span>Taxa de entrega</span><span>${tx?rs(tx):"Grátis"}</span></div>`:""}<div class="g"><span>Total</span><span>${rs(sub+tx)}</span></div>${ent&&tx?`<div>Faltam ${rs(GRATIS-sub)} para a entrega grátis</div>`:""}</div>
+  ${erro?`<p class="er" role="alert">${esc(erro)}</p>`:""}<button class="b big" data-a="enviar">Enviar pedido</button>`)};
+const enviar=()=>{
+  const f=S.f,ent=f.tipo==="Entrega",l=itens(),v=k=>(f[k]||"").trim();
+  const antes=JSON.stringify(S.car);ler();S.f=f;
+  if(l.some(i=>!P(i.p.id)||P(i.p.id).est<i.q)||!l.length||JSON.stringify(S.car)!==antes){return carrinho("Confira os itens: o pedido mudou.")}
+  const falta=!v("nome")?"nome":v("tel").replace(/\D/g,"").length<10?"tel":ent&&!v("rua")?"rua":ent&&!v("num")?"num":ent&&!v("bairro")?"bairro":"";
+  if(falta){carrinho({nome:"Escreva seu nome.",tel:"Escreva o telefone com DDD.",rua:"Escreva a rua.",num:"Escreva o número da casa.",bairro:"Escreva o bairro."}[falta]);return $("f-"+falta).focus()}
+  const total=Math.round((soma()+taxa())*100)/100,troco=f.pag==="Dinheiro"&&v("troco")?lerNum(v("troco")):0;
+  if(f.pag==="Dinheiro"&&v("troco")&&(troco===null||troco<total)){carrinho("O troco precisa ser para um valor maior que o total.");return $("f-troco").focus()}
+  if(l.some(i=>MAIORES18.includes(i.p.id))&&!f.m18)return carrinho("Confirme que você tem 18 anos ou mais.");
+  const o={n:S.n++,data:Date.now(),st:"Novo",tipo:f.tipo,pag:f.pag,troco:troco||0,nome:v("nome"),tel:v("tel"),end:ent?v("rua")+", "+v("num")+", "+v("bairro")+(v("ref")?" ("+v("ref")+")":""):"",obs:v("obs"),taxa:taxa(),total,itens:S.prod.filter(p=>S.car[p.id]).map(p=>({id:p.id,nome:p.nome,un:p.un,preco:p.preco,q:S.car[p.id]}))};
+  o.itens.forEach(i=>{const p=P(i.id);p.est=Math.round((p.est-i.q)*10)/10});
+  S.ped.unshift(o);S.car={};S.f.obs="";S.f.troco="";S.f.m18=false;salvar();loja();feito(o)};
+const texto=o=>`*Pedido ${o.n} - Bem Bom Supermercado*\n\n`+o.itens.map(i=>`${qtd(i,i.q)}${i.un==="kg"?"":"x"} ${i.nome}: ${rs(i.preco*i.q)}`).join("\n")+`\n\n${o.taxa?"Taxa de entrega: "+rs(o.taxa)+"\n":""}*Total: ${rs(o.total)}*\nPagamento: ${o.pag}${o.troco?" (troco para "+rs(o.troco)+")":""}\n${o.tipo}${o.end?": "+o.end:" no mercado"}\nNome: ${o.nome}\nTelefone: ${o.tel}${o.obs?"\nObservação: "+o.obs:""}`;
+const zap=o=>`<a class="b big" style="background:#13713f" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(texto(o))}">Mandar pelo WhatsApp</a>`;
+const feito=o=>abre("ok",cab("Pedido enviado!")+`<p>Obrigado, ${esc(o.nome)}. O número do seu pedido é <b>${o.n}</b> e o total ficou em <b>${rs(o.total)}</b>.</p>${o.pag==="Pix"?'<p class="nota"><b>Pix:</b> aqui entra a chave Pix do mercado. Na amostra não há chave de verdade.</p>':"<br>"}${zap(o)}<p style="margin:10px 0 14px;color:var(--mute)">Na amostra, você escolhe para qual contato mandar.</p><button class="b l big" data-a="pedidos">Acompanhar pedido</button>`);
+const quando=d=>new Date(d).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+const lin=o=>`<ul>${o.itens.map(i=>`<li>${qtd(i,i.q)}${i.un==="kg"?"":"x"} ${esc(i.nome)}</li>`).join("")}</ul>`;
+const pedidos=()=>abre("ped",cab("Meus pedidos")+(S.ped.length?S.ped.map(o=>`<div class="ped"><div class="h"><span>Pedido ${o.n}</span><span>${rs(o.total)}</span></div><p>${quando(o.data)} · ${o.tipo} · ${o.pag}</p><p><b>${o.st==="Novo"?"Recebido pelo mercado":esc(o.st)}</b></p>${lin(o)}<button class="b l" data-a="denovo" data-n="${o.n}">Pedir de novo</button></div>`).join(""):"<p>Você ainda não fez nenhum pedido.</p>"));
+
+/* ---------- área do mercado ---------- */
+const passos=o=>["Novo","Separando",o.tipo==="Entrega"?"Saiu para entrega":"Pronto para retirar",o.tipo==="Entrega"?"Entregue":"Retirado"];
+const fim=o=>["Entregue","Retirado","Cancelado"].includes(o.st);
+const painel=()=>{
+  const nv=S.ped.filter(o=>o.st==="Novo").length;
+  $("tabs").innerHTML=["Pedidos","Produtos","Vendas"].map(t=>`<button data-a="aba" data-t="${t}" class="${t===aba?"on":""}">${t}${t==="Pedidos"&&nv?" ("+nv+")":""}</button>`).join("");
+  if(aba==="Pedidos")$("pc").innerHTML="<h2>Pedidos</h2>"+(S.ped.length?S.ped.map(o=>{const ps=passos(o),k=ps.indexOf(o.st);return `<div class="ped${o.st==="Novo"?" novo":""}"><div class="h"><span>${o.n} · ${esc(o.nome)}</span><span>${rs(o.total)}</span></div><p><b>${esc(o.st)}</b> · ${quando(o.data)}</p>${lin(o)}<p>${o.tipo}${o.end?": "+esc(o.end):""}</p><p>${o.pag}${o.troco?", troco para "+rs(o.troco):""} · ${esc(o.tel)}</p>${o.obs?`<p>Obs.: ${esc(o.obs)}</p>`:""}${fim(o)?"":`<div class="bs"><button class="b" data-a="avanca" data-n="${o.n}">${esc(["","Começar a separar",ps[2],ps[3]][k+1])}</button><button class="b l" data-a="cancela" data-n="${o.n}">Cancelar</button></div>`}</div>`}).join(""):"<p>Nenhum pedido ainda. Faça um pedido como cliente para ver ele chegar aqui.</p>");
+  if(aba==="Produtos"){$("pc").innerHTML=`<h2>Produtos</h2><p>Estoque zero deixa o produto cinza e esgotado para o cliente. Cada pedido já baixa o estoque.</p><div style="display:grid;gap:10px;margin:14px 0"><button class="b" data-a="novo">Cadastrar produto</button><input class="in" id="bp" type="search" placeholder="Buscar produto" aria-label="Buscar produto" value="${esc(buscaP)}"></div><div id="pls"></div>`;plista()}
+  if(aba==="Vendas"){const h=new Date().toDateString(),l=S.ped.filter(o=>o.st!=="Cancelado"&&new Date(o.data).toDateString()===h),t=l.reduce((a,o)=>a+o.total,0),e=S.prod.filter(p=>p.est<=0);
+    $("pc").innerHTML=`<h2>Vendas de hoje</h2><div class="nums"><div>Total<b>${rs(t)}</b></div><div>Pedidos<b>${l.length}</b></div></div><h2>Por pagamento</h2><div class="nums">${["Pix","Dinheiro","Cartão de débito","Cartão de crédito"].map(g=>{const x=l.filter(o=>o.pag===g);return `<div>${g}<b>${rs(x.reduce((a,o)=>a+o.total,0))}</b>${x.length} ${x.length===1?"pedido":"pedidos"}</div>`}).join("")}</div><h2>Para repor</h2><p>${e.length?esc(e.map(p=>p.nome).join(", ")):"Nenhum produto esgotado."}</p><br><button class="b l" data-a="zerar">Recomeçar a amostra</button>`}
+};
+const plinha=p=>`<div class="pl${p.est<=0?" out":""}" data-p="${esc(p.id)}"><img src="${esc(foto(p))}" alt=""><div><b>${esc(p.nome)}</b><br><small>${esc(p.setor)} · ${esc(p.det)}</small>${p.est<=0?' <span class="z">Esgotado</span>':""}</div><div class="k"><label>Preço (R$)<input class="in" inputmode="decimal" data-e="preco" value="${p.preco.toFixed(2).replace(".",",")}"></label><label>Estoque${p.un==="kg"?" (kg)":""}<input class="in" inputmode="decimal" data-e="est" value="${num(p.est)}"></label>${p.est>0?'<button class="b l" data-a="esgota">Esgotar</button>':""}<button class="b l" data-a="edita">Editar</button></div></div>`;
+const plista=()=>{const t=lim(buscaP.trim());$("pls").innerHTML=S.prod.filter(p=>lim(p.nome+" "+p.setor).includes(t)).map(plinha).join("")||"<p>Nenhum produto encontrado.</p>"};
+let ed=null;
+const editor=id=>{const p=id?P(id):{id:"",nome:"",det:"",setor:SETORES[0],preco:"",est:"",un:"un",de:0};ed={id,foto:p.foto||""};const nf=v=>v===""||!v&&v!==0?"":String(v).replace(".",",");
+  const c=(k,t,v,x)=>`<label class="t" for="e-${k}">${t}</label><input class="in" id="e-${k}" value="${esc(v)}" ${x||""}>`;
+  abre("ed",cab(id?"Editar produto":"Novo produto")+`<img id="e-img" src="${esc(id?foto(p):"icone-180.png")}" alt="" style="width:120px;height:120px;object-fit:cover;border-radius:12px;display:block"><label class="t" for="e-foto">Foto do produto</label><input id="e-foto" type="file" accept="image/*" class="in">
+  ${c("nome","Nome",p.nome)}${c("det","Detalhe (tamanho ou peso)",p.det,'placeholder="Ex.: Pacote 1 kg"')}
+  <label class="t" for="e-setor">Setor</label><select class="in" id="e-setor">${SETORES.map(s=>`<option${s===p.setor?" selected":""}>${s}</option>`).join("")}</select>
+  <label class="t" for="e-un">Vendido por</label><select class="in" id="e-un"><option value="un">Unidade</option><option value="kg"${p.un==="kg"?" selected":""}>Quilo</option></select>
+  ${c("preco","Preço",nf(p.preco),'inputmode="decimal"')}${c("de","Preço antigo, para virar oferta (opcional)",nf(p.de||""),'inputmode="decimal"')}${c("est","Estoque",nf(p.est),'inputmode="decimal"')}
+  <p class="er" id="e-er" role="alert"></p><button class="b big" data-a="salvap">Salvar produto</button>${id?'<br><br><button class="b l big" data-a="apaga">Apagar produto</button>':""}`)};
+const salvap=()=>{const v=k=>$("e-"+k).value.trim(),pr=lerNum(v("preco")),es=lerNum(v("est")),de=lerNum(v("de"));
+  if(!v("nome")||!pr||es===null){$("e-er").textContent="Preencha nome, preço e estoque.";return}
+  const un=v("un");let p=ed.id?P(ed.id):null;const old=JSON.stringify(S);if(!p){p={id:"p"+Date.now()};S.prod.push(p)}
+  Object.assign(p,{nome:v("nome"),det:v("det")||(un==="kg"?"Preço por kg":"Unidade"),setor:v("setor"),un,preco:Math.round(pr*100)/100,de:de||0,est:un==="kg"?Math.floor(es*2)/2:Math.floor(es)});if(ed.foto)p.foto=ed.foto;
+  if(!salvar()&&ed.foto){S=JSON.parse(old);$("e-er").textContent="Não coube mais foto neste aparelho. Salve sem trocar a foto.";return}
+  loja();painel();fecha();avisa("Produto salvo")};
+const confirma=(t,a,n)=>abre("cf",cab("Tem certeza?")+`<p>${t}</p><br><button class="b big" data-a="${a}" data-n="${esc(n||"")}">Sim</button><br><br><button class="b l big" data-a="fecha">Não</button>`);
+
+/* ---------- eventos ---------- */
+const rota=()=>{const m=location.hash==="#mercado";$("painel").hidden=!m;$("loja").hidden=m;fecha();m?painel():loja();scrollTo(0,0)};
+const ir=h=>{if(location.hash==="#"+h)rota();else location.hash=h};
+const pl=e=>e.closest("[data-p]").dataset.p;
+const A={
+  mais:e=>muda(e.dataset.id,1),menos:e=>muda(e.dataset.id,-1),carrinho:()=>carrinho(),fecha,enviar,pedidos,painel:()=>ir("mercado"),loja:()=>ir("loja"),
+  setor:e=>{if(termo){termo="";$("busca").value="";loja()}const s=$("s"+e.dataset.i);if(s)s.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})},
+  aba:e=>{aba=e.dataset.t;painel()},
+  denovo:e=>{const o=S.ped.find(x=>x.n==e.dataset.n);let f=0;o.itens.forEach(i=>{const p=P(i.id);if(p&&p.est>0){S.car[i.id]=Math.min(p.est,i.q);if(i.q>p.est)f++}else f++});salvar();loja();carrinho();if(f)avisa("Alguns itens acabaram ou têm menos no estoque")},
+  avanca:e=>{const o=S.ped.find(x=>x.n==e.dataset.n),s=passos(o);o.st=s[s.indexOf(o.st)+1];salvar();painel()},
+  cancela:e=>confirma("O pedido será cancelado e os produtos voltam para o estoque.","cancelasim",e.dataset.n),
+  cancelasim:e=>{const o=S.ped.find(x=>x.n==e.dataset.n);if(!fim(o)){o.st="Cancelado";o.itens.forEach(i=>{const p=P(i.id);if(p)p.est=Math.round((p.est+i.q)*10)/10});salvar()}fecha();painel();loja()},
+  esgota:e=>{const p=P(pl(e));p.est=0;salvar();plista();loja();avisa(p.nome+" ficou esgotado")},
+  edita:e=>editor(pl(e)),novo:()=>editor(""),salvap,
+  apaga:()=>confirma("O produto sai da loja.","apagasim",ed.id),
+  apagasim:e=>{S.prod=S.prod.filter(p=>p.id!==e.dataset.n);delete S.car[e.dataset.n];salvar();fecha();painel();loja()},
+  zerar:()=>confirma("Pedidos, estoques e produtos voltam ao começo.","zerarsim"),
+  zerarsim:()=>{S=inicial();salvar();fecha();painel();loja()}
+};
+document.addEventListener("click",ev=>{const e=ev.target.closest("[data-a]");if(e&&A[e.dataset.a])A[e.dataset.a](e)});
+document.addEventListener("input",ev=>{const e=ev.target;
+  if(e.id==="busca"){termo=e.value;loja()}
+  if(e.id==="bp"){buscaP=e.value;plista()}
+  if(e.dataset.f){S.f[e.dataset.f]=e.type==="checkbox"?e.checked:e.value;salvar();if(e.type==="radio"){const n=e.name,v=e.value;carrinho();const r=[...document.querySelectorAll(`input[name=${n}]`)].find(x=>x.value===v);if(r)r.focus({preventScroll:true})}}});
+document.addEventListener("change",ev=>{const e=ev.target;
+  if(e.dataset.e){const p=P(pl(e)),n=lerNum(e.value);if(n===null||(e.dataset.e==="preco"&&!n))avisa("Digite um número");else{p[e.dataset.e]=e.dataset.e==="est"?(p.un==="kg"?Math.floor(n*2)/2:Math.floor(n)):Math.round(n*100)/100;salvar();loja();avisa(p.nome+" atualizado")}
+    const linha=e.closest("[data-p]"),k=e.dataset.e;setTimeout(()=>{if(linha.isConnected&&!linha.contains(document.activeElement))linha.outerHTML=plinha(p);else if(linha.isConnected)linha.querySelector(`[data-e=${k}]`).value=k==="est"?num(p.est):p.preco.toFixed(2).replace(".",",")},150)}
+  if(e.id==="e-foto"&&e.files[0]){const u=URL.createObjectURL(e.files[0]),im=new Image();im.onload=()=>{const c=document.createElement("canvas"),m=Math.min(im.width,im.height);c.width=c.height=360;c.getContext("2d").drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,360,360);ed.foto=c.toDataURL("image/jpeg",.78);$("e-img").src=ed.foto;URL.revokeObjectURL(u)};im.onerror=()=>avisa("Não consegui abrir essa foto");im.src=u}});
+addEventListener("storage",e=>{if(e.key===KEY){ler();loja();if(!$("painel").hidden&&!$("dlg").open)painel();if(dlgTipo==="ped")pedidos()}});
+addEventListener("hashchange",rota);
+let tk=0;addEventListener("scroll",()=>{if(tk||$("loja").hidden)return;tk=1;requestAnimationFrame(()=>{tk=0;let at=-1;document.querySelectorAll("section[id^=s]").forEach((s,i)=>{if(s.getBoundingClientRect().top<120)at=i});[...$("chips").children].forEach((b,i)=>{const on=i===at;if(on&&!b.classList.contains("on")){const c=$("chips");c.scrollLeft=b.offsetLeft-c.offsetLeft-40}b.classList.toggle("on",on)})})},{passive:true});
+$("cred").textContent="Fotos do Wikimedia Commons, recortadas. "+CREDITOS;
+rota();
+}
+</script>
+</body>
+</html>
